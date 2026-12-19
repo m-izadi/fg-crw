@@ -32,7 +32,8 @@ log() {
 }
 
 is_wg_interface_up() {
-  ip link show dev "${WG_INTERFACE}" 2>/dev/null | grep -q "state UP"
+  # WireGuard often reports state UNKNOWN while operational — check device exists + UP/UNKNOWN flags.
+  ip link show dev "${WG_INTERFACE}" 2>/dev/null | grep -Eq 'state (UP|UNKNOWN)'
 }
 
 is_handshake_fresh() {

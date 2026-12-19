@@ -88,11 +88,11 @@
     enabled: true
   loop: "{{ scheduler_scripts }}"
 
-- name: Configure WireGuard hooks for failover notify
+# PostUp/PreDown hooks removed: restarting wg-failover from PostUp deadlocks with
+# After=wg-quick@ and can leave the tunnel down. Controller polls every N seconds.
+- name: Remove WireGuard PostUp/PreDown failover hooks if present
   ansible.builtin.blockinfile:
     path: /etc/wireguard/{{ wg_interface }}.conf
     marker: "# {mark} ANSIBLE WG-FAILOVER HOOKS"
-    block: |
-      PostUp = {{ failover_notify_bin }} up
-      PreDown = {{ failover_notify_bin }} down
+    state: absent
   notify: Restart WireGuard interface

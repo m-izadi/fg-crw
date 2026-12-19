@@ -116,9 +116,27 @@ docker compose ps
 
 برای جلوگیری از نوسان (flapping)، ۳ بار متوالی fail → حالت DOWN، ۲ بار success → حالت UP.
 
-`PostUp` / `PreDown` در WireGuard برای واکنش سریع‌تر به قطع/وصل فیزیکی interface استفاده می‌شود.
+**بدون `PostUp` / `PreDown`:** قبلاً از hookهای WireGuard استفاده می‌شد، ولی `PostUp` سرویس `wg-failover` را restart می‌کرد و آن سرویس `After=wg-quick@wg1` داشت → **deadlock** و تونل بالا نمی‌آمد. الان فقط polling کافی است.
 
 </div>
+
+---
+
+## اگر تونل با hookهای قدیمی پایین مانده
+
+<div dir="ltr">
+
+```bash
+# حذف hookها از کانفیگ (Ansible هم این کار را می‌کند)
+sudo sed -i '/ANSIBLE WG-FAILOVER HOOKS/,+3d' /etc/wireguard/wg1.conf
+# یا دستی PostUp/PreDown را پاک کنید، سپس:
+sudo systemctl restart wg-quick@wg1
+sudo systemctl restart wg-failover
+wg show wg1
+```
+
+</div>
+
 
 ---
 
@@ -128,6 +146,7 @@ docker compose ps
 
 | مشکل | بررسی |
 |------|--------|
+| تونل با Ansible قطع می‌شود | hookهای `PostUp`/`PreDown` قدیمی — حذف و `systemctl restart wg-quick@wg1` |
 | worker اجرا نمی‌شود | `journalctl -u wg-failover` — آیا حالت `down` ثبت شده؟ |
 | خطای pip / venv | وجود `scheduler/requirements.txt` روی سرور |
 | Kafka وصل نمی‌شود | `127.0.0.1:9093` — listener مخصوص host |

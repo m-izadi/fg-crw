@@ -1,19 +1,7 @@
 #!/usr/bin/env bash
-# Fast-path notify from WireGuard PostUp/PostDown hooks.
-set -euo pipefail
-
-ACTION="${1:-}"
-case "${ACTION}" in
-  up)
-    logger -t wg-failover "WireGuard PostUp — requesting immediate tunnel-up evaluation"
-  ;;
-  down)
-    logger -t wg-failover "WireGuard PreDown — requesting immediate tunnel-down evaluation"
-  ;;
-  *)
-    echo "Usage: $0 {up|down}" >&2
-    exit 1
-  ;;
-esac
-
-systemctl kill -s HUP wg-failover.service 2>/dev/null || systemctl restart wg-failover.service
+# Optional helper — must NEVER fail (WireGuard aborts if PostUp/PreDown exit non-zero).
+# Prefer polling via wg-failover.service; do not restart systemd units from WG hooks
+# (that deadlocks: PostUp waits for service, service After=wg-quick waits for PostUp).
+ACTION="${1:-unknown}"
+logger -t wg-failover "WireGuard hook ${ACTION} (ignored — controller polls)" || true
+exit 0

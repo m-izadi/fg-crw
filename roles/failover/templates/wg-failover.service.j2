@@ -1,8 +1,9 @@
 [Unit]
 Description=WireGuard tunnel failover controller (fg-crw scheduler)
-After=network-online.target docker.service wg-quick@{{ wg_interface }}.service
+After=network-online.target docker.service
 Wants=network-online.target docker.service
 Requires=docker.service
+# Do NOT After=wg-quick@ — PostUp hooks must never wait on this unit (deadlock).
 
 [Service]
 Type=simple
