@@ -26,7 +26,8 @@ wg_interface_private_key: "IDHUbH3eSbM7Ad32uLk37HDNYRrckq+Zmif4e6/NnGs="       #
 wg_interface_listen_port: "23693"
 wg_peer_endpoint: "37.156.147.42:56651"
 wg_peer_public_key: "VIQ8Hqyvv6/o0Yy9TbvrNKaCeh4sY/yS/H37L8wTrnE="   # PF publickey
-wg_peer_allowed_ips: "172.20.1.0/30"
+# Include company LAN so traffic from 10.2.124.0/24 is accepted via the tunnel.
+wg_peer_allowed_ips: "172.20.1.0/30,10.2.124.0/24"
 wg_peer_persistent_keepalive: 25
 
 ############ Zabbix
@@ -38,9 +39,12 @@ zabbix_server_ip: "172.20.1.1"
 app_bind_address: "{{ wg_interface_address }}"
 app_deploy_dir: /srv/docker-compose/fg-ins-crw
 # Host Mongo from containers: docker bridge gateway (NOT 127.0.0.1).
-# Mongo must listen on 172.17.0.1 as well — see docs/Mongo.md
+# Mongo must listen on 172.17.0.1 + WireGuard IP — see docs/Mongo.md
 app_mongo_uri: mongodb://172.17.0.1:27017
 mongo_host_port: 27017
+# Clients inside company WireGuard LAN connect to: mongodb://172.20.1.2:27017
+mongo_wg_allowed_cidrs:
+  - "10.2.124.0/24"
 app_compose_pull: false
 
 

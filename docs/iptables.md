@@ -44,6 +44,7 @@ iptables-restore /etc/iptables/rules.v4
 | Loopback | — | — | `lo` | ترافیک داخلی سیستم |
 | Established | — | — | — | اتصال‌های باز (SSH فعال) |
 | MongoDB از Docker | TCP | `27017` | interfaceهای `docker0` / `br+` | کانتینر → Mongo روی هاست |
+| MongoDB از WireGuard LAN | TCP | `27017` | `10.2.124.0/24` روی `wg1` | شرکت → Mongo روی `172.20.1.2` |
 
 **پیش‌فرض INPUT:** `DROP` — یعنی هر چیز دیگری رد می‌شود.
 

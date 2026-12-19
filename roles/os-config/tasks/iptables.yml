@@ -40,6 +40,10 @@
     # Containers → host MongoDB (docker0 / compose bridges). Not exposed on public IP.
     iptables -A INPUT -i docker0 -p tcp --dport {{ mongo_host_port | default(27017) }} -j ACCEPT
     iptables -A INPUT -i br+ -p tcp --dport {{ mongo_host_port | default(27017) }} -j ACCEPT
+    {% for cidr in mongo_wg_allowed_cidrs | default([]) %}
+    # WireGuard LAN → host MongoDB (e.g. company subnet via tunnel)
+    iptables -A INPUT -i {{ wg_interface | default('wg1') }} -p tcp -s {{ cidr }} --dport {{ mongo_host_port | default(27017) }} -j ACCEPT
+    {% endfor %}
     iptables -P INPUT DROP
     iptables-save > /etc/iptables/rules.v4
   args:
