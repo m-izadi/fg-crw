@@ -1,9 +1,10 @@
 ---
-- name: Run wg-quick up wg1 every hour
+- name: Ensure WireGuard service is up every hour
   ansible.builtin.cron:
     name: "Start WireGuard interface wg1 every hour"
     minute: "0"
-    job: "wg-quick up wg1"
+    # systemctl start is idempotent; plain `wg-quick up` fails with "already exists"
+    job: "systemctl start wg-quick@wg1.service"
     user: root
 
 - name: Copy Keys

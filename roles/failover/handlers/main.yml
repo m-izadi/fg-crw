@@ -1,6 +1,13 @@
 ---
 - name: Restart WireGuard interface
-  ansible.builtin.systemd:
-    name: "wg-quick@{{ wg_interface }}"
-    state: restarted
-    enabled: true
+  ansible.builtin.shell: |
+    set -euo pipefail
+    IFACE="{{ wg_interface | default('wg1') }}"
+    # Safe restart: interface may already exist after failed start / manual up.
+    wg-quick down "${IFACE}" 2>/dev/null || true
+    ip link delete "${IFACE}" 2>/dev/null || true
+    systemctl reset-failed "wg-quick@${IFACE}.service" 2>/dev/null || true
+    systemctl start "wg-quick@${IFACE}.service"
+    systemctl enable "wg-quick@${IFACE}.service"
+  args:
+    executable: /bin/bash

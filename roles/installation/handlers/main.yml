@@ -1,6 +1,13 @@
+---
 - name: Restart  WireGuard Service
-  systemd:
-    name: wg-quick@wg1
-    state: restarted
-    enabled: yes
+  ansible.builtin.shell: |
+    set -euo pipefail
+    IFACE="{{ wg_interface | default('wg1') }}"
+    wg-quick down "${IFACE}" 2>/dev/null || true
+    ip link delete "${IFACE}" 2>/dev/null || true
+    systemctl reset-failed "wg-quick@${IFACE}.service" 2>/dev/null || true
+    systemctl start "wg-quick@${IFACE}.service"
+    systemctl enable "wg-quick@${IFACE}.service"
+  args:
+    executable: /bin/bash
   listen: Hey Handler! PLZ Bring UP the Wireguard Tunnel.

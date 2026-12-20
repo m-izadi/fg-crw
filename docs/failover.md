@@ -130,12 +130,17 @@ docker compose ps
 # حذف hookها از کانفیگ (Ansible هم این کار را می‌کند)
 sudo sed -i '/ANSIBLE WG-FAILOVER HOOKS/,+3d' /etc/wireguard/wg1.conf
 # یا دستی PostUp/PreDown را پاک کنید، سپس:
-sudo systemctl restart wg-quick@wg1
+# اگر خطای `wg1 already exists` دیدید:
+sudo wg-quick down wg1 2>/dev/null || true
+sudo ip link delete wg1 2>/dev/null || true
+sudo systemctl reset-failed wg-quick@wg1.service
+sudo systemctl start wg-quick@wg1
 sudo systemctl restart wg-failover
 wg show wg1
 ```
 
 </div>
+
 
 
 ---
